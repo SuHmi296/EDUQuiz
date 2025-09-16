@@ -1,0 +1,31 @@
+﻿<div class="min-h-screen bg-gray-100 p-6">
+    <!-- Page Title -->
+    <h1 class="text-2xl font-bold text-teal-700 mb-2">Welcome From EDUQuiz!</h1>
+    <p class="text-gray-600 mb-6">
+        Your personal learning space. Manage your classes, start teaching, or continue studying with ease.
+    </p>
+
+    <!-- Classes Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <asp:Repeater ID="rptClasses" runat="server">
+            <ItemTemplate>
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition p-5 border-t-4 border-teal-600">
+                    <!-- Header -->
+                    <h2 class="text-lg font-semibold text-teal-700 mb-2">
+                        <%# Eval("name") %>
+                    </h2>
+                    <!-- Subtitle -->
+                    <p class="text-sm text-gray-600">
+                        <%# Eval("description") %>
+                    </p>
+                    <!-- Footer -->
+                    <div class="mt-4 flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Created: <%# Eval("created_at", "{0:MMM dd, yyyy}") %></span>
+                        <a href='<%# "ClassDetails.aspx?id=" + Eval("class_id") %>'
+                           class="text-sm text-teal-600 hover:underline">Open</a>
+                    </div>
+                </div>
+            </ItemTemplate>
+        </asp:Repeater>
+    </div>
+</div>

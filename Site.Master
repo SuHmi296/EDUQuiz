@@ -1,0 +1,381 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="EDUQuiz.Site" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - My ASP.NET Application</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body, html, form { height: 100%; margin: 0; padding: 0; }
+
+
+        .main-content { padding-left: 16rem; }
+        .plus-menu { position: absolute; top: 4.5rem; right: 4.5rem; width: 12rem; z-index: 20; display: none; }
+        .profile-card { position: absolute; top: 4.5rem; right: 1.5rem; width: 20rem; z-index: 20; display: none; }
+        .sidebar-hidden { transform: translateX(-100%); }
+        .main-content-expanded { padding-left: 0; }
+        .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 30; display: none; justify-content: center; align-items: center; }
+        .modal-box { width: 32rem; max-height: 80vh; overflow-y: auto; transform: scale(0.95); opacity: 0; transition: all 0.2s ease-in-out; }
+        .modal-backdrop.show .modal-box { transform: scale(1); opacity: 1; }
+
+        <!-- in Site.Master (head) -->
+  :root{
+    /* LIGHT theme variables (default) */
+    --bg: #f7fafc;           /* page background */
+    --card-bg: #ffffff;      /* cards, modals */
+    --text: #0b4b63;         /* main text (teal-ish) */
+    --muted: #6b7280;        /* muted text */
+    --primary: #0b4b63;      /* brand / header */
+    --accent: #f9b233;       /* optional accent */
+  }
+
+  /* DARK theme variables — applied when <body> has class "dark" */
+  body.dark{
+    --bg: #0b1220;
+    --card-bg: #07121a;
+    --text: #e6f7ff;
+    --muted: #94a3b8;
+    --primary: #154e6d;
+    --accent: #f9b233;
+  }
+
+  /* Generic page usage */
+  html,body { height:100%; margin:0; padding:0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    transition: background 180ms ease, color 180ms ease;
+  }
+
+  header.app-header {
+    background: var(--primary);
+    color: white;
+    padding: 12px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .card {
+    background: var(--card-bg);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 4px 14px rgba(2,6,23,0.08);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .muted { color: var(--muted); }
+
+  /* small helpers for inputs */
+  .input {
+    background: var(--card-bg);
+    color: var(--text);
+    border: 1px solid rgba(0,0,0,0.08);
+    padding:8px;
+    border-radius:6px;
+  }
+
+    </style>
+</head>
+<body id="body" runat="server" class="bg-gray-100 font-sans">
+
+    <form id="form1" runat="server">
+
+        <!-- Header -->
+        <header class="bg-white shadow-md p-4 flex items-center justify-between fixed top-0 left-0 w-full z-10">
+            <div class="flex items-center">
+                <i class="fas fa-bars text-xl text-teal-700 mr-4 cursor-pointer" id="sidebar-toggle"></i>
+                <i class="fas fa-graduation-cap text-2xl text-teal-700 mr-2"></i>
+                <h1 class="text-2xl font-semibold text-teal-800">EDU QUIZ</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button type="button" id="plus-button" class="text-teal-700 text-2xl hover:text-teal-800 transition-colors">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button type="button" class="text-teal-700 text-2xl hover:text-teal-800 transition-colors">
+                    <i class="fas fa-bell"></i>
+                </button>
+                 <!-- theme toggle button -->
+
+                <!-- Dynamic Login/Profile Button -->
+                          <asp:LoginView runat="server" ID="LoginView1">
+                        <AnonymousTemplate>
+                            <a href="Login.aspx" class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+                                Login
+                            </a>
+                        </AnonymousTemplate>
+                       <LoggedInTemplate>
+                        <div class="relative inline-block text-left">
+                            <button id="profile-button" type="button"
+                                    class="px-4 py-2 bg-gray-200 text-teal-800 rounded-lg hover:bg-gray-300 flex items-center justify-center">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <div id="profile-dropdown"
+                                 class="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-200 hidden">
+                                <asp:HyperLink ID="hlProfile" runat="server" NavigateUrl="~/Profile.aspx"
+                                    CssClass="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</asp:HyperLink>
+                                <asp:HyperLink ID="hlSettings" runat="server" NavigateUrl="~/Settings.aspx"
+                                    CssClass="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</asp:HyperLink>
+                                <asp:LoginStatus ID="LoginStatus1" runat="server" LogoutAction="Redirect" LogoutPageUrl="~/WebForm1.aspx"
+                                    LogoutText="Logout" CssClass="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" />
+                            </div>
+                        </div>
+                    </LoggedInTemplate>
+
+
+                    </asp:LoginView>
+
+
+
+            </div>
+        </header>
+
+        <!-- Plus Icon Dropdown Menu -->
+       <div id="plus-menu" class="plus-menu bg-white rounded-lg shadow-xl py-2">
+    <a href="Enrollment.aspx" id="join-class-link" 
+       class="block px-4 py-2 text-teal-700 hover:bg-teal-100 font-medium">
+        <i class="fas fa-user-plus mr-2"></i> Join Class
+    </a>
+    <a href="classes.aspx" id="create-class-link" 
+       class="block px-4 py-2 text-teal-700 hover:bg-teal-100 font-medium">
+        <i class="fas fa-plus-circle mr-2"></i> Create Class
+    </a>
+</div>
+
+
+
+      <!-- Dynamic Login/Profile Button -->
+<asp:LoginView ID="LoginView2" runat="server">
+    <AnonymousTemplate>
+        <a href="Login.aspx"
+           class="px-4 py-2 bg-teal-600 text-white rounded-full hover:bg-teal-700 transition">
+            Login
+        </a>
+    </AnonymousTemplate>
+
+    <LoggedInTemplate>
+        <div class="relative inline-block text-left">
+            <!-- Profile Button -->
+            <button id="profile-button" type="button"
+                    class="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold cursor-pointer">
+                <%: Context.User.Identity.Name.Substring(0,1).ToUpper() %>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div id="profile-dropdown"
+                 class="hidden absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+                <a href="Profile.aspx" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Profile</a>
+                <a href="Settings.aspx" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Settings</a>
+                <asp:LoginStatus ID="LoginStatus1" runat="server"
+                    LogoutPageUrl="Login.aspx"
+                    CssClass="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+                    LogoutText="Logout" />
+            </div>
+        </div>
+    </LoggedInTemplate>
+</asp:LoginView>
+
+
+        <!-- Sidebar -->
+        <aside class="bg-white shadow-lg w-64 h-full fixed top-0 left-0 pt-20 z-0 transition-transform duration-300 ease-in-out md:translate-x-0" id="sidebar">
+            <nav class="p-4">
+                <ul class="space-y-2">
+                    <li class="relative group rounded-full px-4 py-3 hover:bg-teal-100 text-teal-800 transition-colors">
+                    <!-- Home Link -->
+                    <a href="classes.aspx" class="flex items-center space-x-4">
+                        <i class="fas fa-home text-lg"></i>
+                        <span>Home</span>
+                    </a>
+
+                    <!-- Dropdown Menu -->
+                    <ul class="absolute left-0 mt-2 w-40 bg-white rounded-lg shadow-lg opacity-0 invisible 
+                               group-hover:opacity-100 group-hover:visible transition-opacity duration-300">
+                        <li>
+                            <a href="classes.aspx" class="block px-4 py-2 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-600">
+                                Teaching
+                            </a>
+                        </li>
+                        <li>
+                            <a href="Enrollment.aspx" class="block px-4 py-2 text-sm text-gray-700 hover:bg-teal-50 hover:text-teal-600">
+                                Studying
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                    <li class="rounded-full px-4 py-3 hover:bg-teal-100 text-teal-800 transition-colors">
+                        <a href="Calendar.aspx" class="flex items-center space-x-4">
+                            <i class="fas fa-calendar-alt text-lg"></i>
+                            <span>Calendar</span>
+                        </a>
+                    </li>
+                    <li class="border-t border-gray-300 my-4"></li>
+                    <li class="rounded-full px-4 py-3 hover:bg-teal-100 text-teal-800 transition-colors">
+                        <a href="#" class="flex items-center space-x-4">
+                            <i class="fas fa-archive text-lg"></i>
+                            <span>Archived classes</span>
+                        </a>
+                    </li>
+                    <li class="rounded-full px-4 py-3 hover:bg-teal-100 text-teal-800 transition-colors">
+                        <a href="Settings.aspx" class="flex items-center space-x-4">
+                            <i class="fas fa-cog text-lg"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content Placeholder -->
+        <div class="main-content pt-20 transition-all duration-300 ease-in-out">
+            <div class="container mx-auto p-4">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
+            </div>
+        </div>
+
+
+
+
+    </form>
+
+    <!-- JS Logic -->
+    <script>
+        const plusButton = document.getElementById('plus-button');
+        const plusMenu = document.getElementById('plus-menu');
+        const profileButton = document.getElementById('profile-button');
+        const profileCard = document.getElementById('profile-card');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.querySelector('.main-content');
+
+        if (plusButton) {
+            plusButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                plusMenu.style.display = plusMenu.style.display === 'block' ? 'none' : 'block';
+                if (profileCard) profileCard.style.display = 'none';
+            });
+        }
+
+        if (profileButton) {
+            profileButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                if (profileCard) profileCard.style.display = profileCard.style.display === 'block' ? 'none' : 'block';
+                plusMenu.style.display = 'none';
+            });
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!plusButton?.contains(event.target) && !plusMenu.contains(event.target)) {
+                plusMenu.style.display = 'none';
+            }
+            if (profileCard && !profileButton?.contains(event.target) && !profileCard.contains(event.target)) {
+                profileCard.style.display = 'none';
+            }
+        });
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('sidebar-hidden');
+            mainContent.classList.toggle('main-content-expanded');
+        });
+
+   
+            const THEME_KEY = 'eduquiz-theme'; // localStorage key
+
+            // Apply theme and persist (localStorage + cookie)
+            function applyTheme(theme) {
+    if (theme === 'dark') {
+                document.body.classList.add('dark');
+    } else {
+                document.body.classList.remove('dark');
+            theme = 'light';
+    }
+
+            // update toggle UI text
+            const btn = document.getElementById('theme-toggle');
+            if (btn) btn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+
+    // update any <select> or other controls that are theme selectors
+    document.querySelectorAll('[data-theme-selector]').forEach(el => {
+      try {el.value = theme; } catch(e) { }
+    });
+
+                // persist choice client-side and write cookie for server
+                try {localStorage.setItem(THEME_KEY, theme); } catch(e){ }
+    // cookie (so server can read Request.Cookies["theme"])
+                document.cookie = "theme=" + theme + ";path=/;max-age=" + (60*60*24*365) + ";SameSite=Lax";
+  }
+
+                // toggle (button)
+                function toggleTheme() {
+    const current = document.body.classList.contains('dark') ? 'dark' : 'light';
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
+                // helper used by dropdown onchange if you want to save separately
+                function applyAndSave(theme) {
+                    applyTheme(theme);
+  }
+
+                // initialize on load: priority localStorage -> cookie -> OS preference -> light
+                document.addEventListener('DOMContentLoaded', function() {
+                    let theme = null;
+
+                try {theme = localStorage.getItem(THEME_KEY); } catch(e) {theme = null; }
+
+                if (!theme) {
+      // check cookie
+      const m = document.cookie.match(/(?:^|; )theme=([^;]+)/);
+                if (m) theme = m[1];
+    }
+
+                if (!theme) {
+      // prefer system preference
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    theme = 'dark';
+      } else {
+                    theme = 'light';
+      }
+    }
+
+                applyTheme(theme);
+  });
+
+
+
+        // Profile dropdown toggle
+        const profileBtn = document.getElementById("profile-button");
+        const profileDropdown = document.getElementById("profile-dropdown");
+
+        if (profileBtn) {
+            profileBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle("hidden");
+            });
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener("click", (e) => {
+            if (profileDropdown && !profileBtn.contains(e.target)) {
+                profileDropdown.classList.add("hidden");
+            }
+        });
+
+
+    </script>
+</body>
+</html>
+
